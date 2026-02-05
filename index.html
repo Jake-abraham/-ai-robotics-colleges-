@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Global AI & Robotics College Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eaeaea;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            margin: 10px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+        
+        .stat-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .controls {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+        
+        .filter-row::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .country-btn {
+            padding: 8px 16px;
+            border: 1px solid #e94560;
+            background: transparent;
+            color: #eaeaea;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .country-btn.active {
+            background: #e94560;
+            color: white;
+        }
+        
+        .sort-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .sort-select {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #0f3460;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .university-card {
+            background: rgba(255,255,255,0.05);
+            margin: 10px;
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s;
+        }
+        
+        .university-card:active {
+            transform: scale(0.98);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .uni-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .country-tag {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .program-name {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .cost-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .cost-box {
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .cost-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .cost-value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #4ecca3;
+        }
+        
+        .cost-value.total {
+            color: #e94560;
+            font-size: 1.1rem;
+        }
+        
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+        }
+        
+        .details-label {
+            color: #888;
+        }
+        
+        .details-value {
+            color: #eaeaea;
+            font-weight: 500;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+        
+        .badge-cheap {
+            background: #4ecca3;
+            color: #1a1a2e;
+        }
+        
+        .badge-moderate {
+            background: #f9a825;
+            color: #1a1a2e;
+        }
+        
+        .badge-expensive {
+            background: #e94560;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .comparison-table {
+            overflow-x: auto;
+            margin: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        
+        th {
+            background: #0f3460;
+            padding: 10px;
+            text-align: left;
+            color: #e94560;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            margin: 0 10px 10px;
+            border-radius: 12px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .tab.active {
+            background: #e94560;
+            color: white;
+        }
+        
+        .view-section {
+            display: none;
+        }
+        
+        .view-section.active {
+            display: block;
+        }
+        
+        .search-box {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: #0f3460;
+            color: white;
+            width: 100%;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .search-box::placeholder {
+            color: #888;
+        }
+        
+        .living-costs {
+            background: rgba(78, 204, 163, 0.1);
+            border: 1px solid #4ecca3;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        
+        .living-title {
+            color: #4ecca3;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .living-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .living-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        @media (max-width: 400px) {
+            .cost-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .uni-name {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎓 AI & Robotics Tracker</h1>
+        <p>Compare 40+ universities worldwide • All costs in AED</p>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value" id="totalUnis">0</div>
+            <div class="stat-label">Universities</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="avgCost">0</div>
+            <div class="stat-label">Avg Cost</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="cheapest">0</div>
+            <div class="stat-label">Cheapest</div>
+        </div>
+    </div>
+    
+    <div class="tab-container">
+        <button class="tab active" onclick="switchTab('cards')">📱 Cards</button>
+        <button class="tab" onclick="switchTab('table')">📊 Table</button>
+        <button class="tab" onclick="switchTab('compare')">⚖️ Compare</button>
+    </div>
+    
+    <div class="controls">
+        <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search university or program..." onkeyup="filterData()">
+        
+        <div class="filter-row" id="countryFilters">
+            <button class="country-btn active" onclick="filterCountry('All')">All</button>
+            <button class="country-btn" onclick="filterCountry('Germany')">🇩🇪 Germany</button>
+            <button class="country-btn" onclick="filterCountry('Poland')">🇵🇱 Poland</button>
+            <button class="country-btn" onclick="filterCountry('Czech')">🇨🇿 Czech</button>
+            <button class="country-btn" onclick="filterCountry('Hungary')">🇭🇺 Hungary</button>
+            <button class="country-btn" onclick="filterCountry('Romania')">🇷🇴 Romania</button>
+            <button class="country-btn" onclick="filterCountry('Slovenia')">🇸🇮 Slovenia</button>
+            <button class="country-btn" onclick="filterCountry('Croatia')">🇭🇷 Croatia</button>
+            <button class="country-btn" onclick="filterCountry('Estonia')">🇪🇪 Estonia</button>
+            <button class="country-btn" onclick="filterCountry('Malaysia')">🇲🇾 Malaysia</button>
+            <button class="country-btn" onclick="filterCountry('Thailand')">🇹🇭 Thailand</button>
+            <button class="country-btn" onclick="filterCountry('Vietnam')">🇻🇳 Vietnam</button>
+            <button class="country-btn" onclick="filterCountry('Philippines')">🇵🇭 Philippines</button>
+            <button class="country-btn" onclick="filterCountry('Indonesia')">🇮🇩 Indonesia</button>
+            <button class="country-btn" onclick="filterCountry('Australia')">🇦🇺 Australia</button>
+            <button class="country-btn" onclick="filterCountry('UAE')">🇦🇪 UAE</button>
+            <button class="country-btn" onclick="filterCountry('USA')">🇺🇸 USA</button>
+        </div>
+        
+        <div class="sort-row">
+            <select class="sort-select" id="sortSelect" onchange="sortData()">
+                <option value="total-asc">💰 Cheapest First</option>
+                <option value="total-desc">💸 Most Expensive First</option>
+                <option value="tuition-asc">📗 Lowest Tuition</option>
+                <option value="living-asc">🏠 Lowest Living Cost</option>
+                <option value="name-asc">🏫 Name A-Z</option>
+            </select>
+        </div>
+    </div>
+    
+    <div id="cardsView" class="view-section active"></div>
+    
+    <div id="tableView" class="view-section">
+        <div class="comparison-table">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>University</th>
+                        <th>Country</th>
+                        <th>Program</th>
+                        <th>Years</th>
+                        <th>Tuition/Year</th>
+                        <th>Total Tuition</th>
+                        <th>Living/Year</th>
+                        <th>Total Cost</th>
+                        <th>IELTS</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="compareView" class="view-section">
+        <div style="padding: 20px; text-align: center; color: #888;">
+            <p>Select universities to compare (coming soon)</p>
+        </div>
+    </div>
+
+    <script>
+        // Exchange rates to AED
+        const rates = {
+            EUR: 3.95,
+            USD: 3.67,
+            AUD: 2.40,
+            MYR: 0.80,
+            THB: 0.11,
+            VND: 0.00015,
+            PHP: 0.063,
+            IDR: 0.00023,
+            PLN: 0.90,
+            CZK: 0.16,
+            HUF: 0.0095,
+            RON: 0.79,
+            SGD: 2.70
+        };
+        
+        // University database
+        const universities = [
+            // GERMANY - Super Budget
+            { name: "TU Berlin", country: "Germany", city: "Berlin", program: "BSc Computer Science (Robotics)", duration: 3, tuitionYearEUR: 300, livingYear: 45000, ielts: "German C1", intake: "Oct", notes: "Nearly free! Only semester fees", scholarship: "N/A" },
+            { name: "TU Munich", country: "Germany", city: "Munich", program: "BSc Informatics (AI & Robotics)", duration: 4, tuitionYearEUR: 3000, livingYear: 55000, ielts: "6.5 or German B2", intake: "Oct, Apr", notes: "New fees for non-EU from 2024", scholarship: "Limited" },
+            { name: "RWTH Aachen", country: "Germany", city: "Aachen", program: "BSc Computer Science", duration: 3, tuitionYearEUR: 0, livingYear: 42000, ielts: "German B2/C1", intake: "Oct", notes: "No tuition, only semester fee ~€300", scholarship: "DAAD available" },
+            { name: "KIT Karlsruhe", country: "Germany", city: "Karlsruhe", program: "BSc Informatics (AI focus)", duration: 3, tuitionYearEUR: 1500, livingYear: 48000, ielts: "6.5", intake: "Oct", notes: "Top technical university", scholarship: "Merit-based" },
+            
+            // POLAND - Very Budget
+            { name: "University of Warsaw", country: "Poland", city: "Warsaw", program: "BSc Computer Science (AI)", duration: 3, tuitionYearEUR: 3000, livingYear: 28000, ielts: "6.0", intake: "Oct", notes: "Top Polish university", scholarship: "Yes" },
+            { name: "Warsaw University of Technology", country: "Poland", city: "Warsaw", program: "BSc AI & Data Science", duration: 3.5, tuitionYearEUR: 5000, livingYear: 28000, ielts: "6.0", intake: "Oct", notes: "Strong tech focus", scholarship: "Yes" },
+            { name: "Jagiellonian University", country: "Poland", city: "Krakow", program: "BSc Computer Science", duration: 3, tuitionYearEUR: 4000, livingYear: 25000, ielts: "6.0", intake: "Oct", notes: "Oldest university in Poland", scholarship: "Yes" },
+            { name: "Wroclaw University of Science", country: "Poland", city: "Wroclaw", program: "BSc Robotics & Automation", duration: 3.5, tuitionYearEUR: 3500, livingYear: 24000, ielts: "6.0", intake: "Oct", notes: "Growing tech hub", scholarship: "Yes" },
+            
+            // CZECH REPUBLIC
+            { name: "Charles University", country: "Czech", city: "Prague", program: "BSc Computer Science (AI)", duration: 3, tuitionYearEUR: 5700, livingYear: 32000, ielts: "6.5", intake: "Oct", notes: "Oldest university in CEE", scholarship: "Limited" },
+            { name: "Czech Technical University", country: "Czech", city: "Prague", program: "BSc AI & Robotics", duration: 3, tuitionYearEUR: 5200, livingYear: 32000, ielts: "6.5", intake: "Oct", notes: "Strong engineering tradition", scholarship: "Yes" },
+            { name: "Brno University of Technology", country: "Czech", city: "Brno", program: "BSc Information Technology", duration: 3, tuitionYearEUR: 4000, livingYear: 28000, ielts: "6.0", intake: "Oct", notes: "Silicon Valley of CEE", scholarship: "Yes" },
+            
+            // HUNGARY
+            { name: "Budapest University of Tech", country: "Hungary", city: "Budapest", program: "BSc Computer Science (AI)", duration: 3, tuitionYearEUR: 3300, livingYear: 26000, ielts: "6.0", intake: "Sep", notes: "Prestigious engineering school", scholarship: "Stipendium Hungaricum" },
+            { name: "Eötvös Loránd University", country: "Hungary", city: "Budapest", program: "BSc Data Science & AI", duration: 3, tuitionYearEUR: 3000, livingYear: 26000, ielts: "6.0", intake: "Sep", notes: "Top ranked in Hungary", scholarship: "Yes" },
+            
+            // ROMANIA - Super Cheap
+            { name: "University of Bucharest", country: "Romania", city: "Bucharest", program: "BSc Computer Science", duration: 3, tuitionYearEUR: 2200, livingYear: 22000, ielts: "6.0", intake: "Oct", notes: "Very affordable", scholarship: "Limited" },
+            { name: "Politehnica University", country: "Romania", city: "Bucharest", program: "BSc Automation & Robotics", duration: 4, tuitionYearEUR: 2430, livingYear: 22000, ielts: "6.0", intake: "Oct", notes: "Best tech university in Romania", scholarship: "Yes" },
+            { name: "Babes-Bolyai University", country: "Romania", city: "Cluj-Napoca", program: "BSc Computer Science (AI)", duration: 3, tuitionYearEUR: 2000, livingYear: 20000, ielts: "6.0", intake: "Oct", notes: "Largest university in Romania", scholarship: "Yes" },
+            
+            // SLOVENIA
+            { name: "University of Ljubljana", country: "Slovenia", city: "Ljubljana", program: "BSc Computer Science & AI", duration: 3, tuitionYearEUR: 3360, livingYear: 30000, ielts: "6.0", intake: "Oct", notes: "Beautiful city, EU quality", scholarship: "Yes" },
+            { name: "University of Maribor", country: "Slovenia", city: "Maribor", program: "BSc Information Technology", duration: 3, tuitionYearEUR: 2800, livingYear: 26000, ielts: "6.0", intake: "Oct", notes: "Second largest city", scholarship: "Yes" },
+            
+            // CROATIA
+            { name: "University of Zagreb", country: "Croatia", city: "Zagreb", program: "BSc Computing (Robotics)", duration: 3, tuitionYearEUR: 5574, livingYear: 28000, ielts: "6.0", intake: "Oct", notes: "Oldest Croatian university", scholarship: "Limited" },
+            { name: "University of Split", country: "Croatia", city: "Split", program: "BSc Information Technology", duration: 3, tuitionYearEUR: 4000, livingYear: 26000, ielts: "6.0", intake: "Oct", notes: "Coastal city", scholarship: "Yes" },
+            
+            // ESTONIA
+            { name: "Tallinn University of Tech", country: "Estonia", city: "Tallinn", program: "BSc Computer Science & AI", duration: 3, tuitionYearEUR: 6000, livingYear: 32000, ielts: "6.5", intake: "Sep", notes: "Digital society, startup hub", scholarship: "50-100% waivers" },
+            { name: "University of Tartu", country: "Estonia", city: "Tartu", program: "BSc Robotics & Computer Eng", duration: 3, tuitionYearEUR: 6000, livingYear: 28000, ielts: "6.5", intake: "Sep", notes: "Oldest university in Baltics", scholarship: "Yes" },
+            
+            // MALAYSIA - Budget
+            { name: "Asia Pacific University", country: "Malaysia", city: "Kuala Lumpur", program: "BSc Artificial Intelligence", duration: 3, tuitionYearMYR: 25000, livingYear: 22000, ielts: "6.0", intake: "Multiple", notes: "Industry partnerships", scholarship: "Yes" },
+            { name: "Monash Malaysia", country: "Malaysia", city: "Kuala Lumpur", program: "BEng Robotics & Mechatronics", duration: 4, tuitionYearMYR: 64800, livingYear: 25000, ielts: "6.5", intake: "Feb, Jul, Oct", notes: "Same degree as Australia", scholarship: "Merit-based" },
+            { name: "UTM Malaysia", country: "Malaysia", city: "Johor Bahru", program: "BSc Artificial Intelligence", duration: 4, tuitionYearMYR: 58708, livingYear: 20000, ielts: "6.0", intake: "Sep", notes: "Top public university", scholarship: "Yes" },
+            { name: "Multimedia University", country: "Malaysia", city: "Cyberjaya", program: "BSc AI & Computer Science", duration: 3, tuitionYearMYR: 25000, livingYear: 22000, ielts: "6.0", intake: "Multiple", notes: "Tech-focused", scholarship: "Yes" },
+            
+            // THAILAND
+            { name: "Chiang Mai University", country: "Thailand", city: "Chiang Mai", program: "BSc Computer Science (AI)", duration: 4, tuitionYearTHB: 80000, livingYear: 18000, ielts: "6.0", intake: "Aug", notes: "Beautiful city, low cost", scholarship: "Yes" },
+            { name: "Chulalongkorn University", country: "Thailand", city: "Bangkok", program: "BSc AI & Robotics", duration: 4, tuitionYearTHB: 120000, livingYear: 28000, ielts: "6.5", intake: "Aug", notes: "Top Thai university", scholarship: "Yes" },
+            { name: "Mahidol University", country: "Thailand", city: "Bangkok", program: "BSc Data Science & AI", duration: 4, tuitionYearTHB: 100000, livingYear: 26000, ielts: "6.0", intake: "Aug", notes: "Strong research focus", scholarship: "Yes" },
+            
+            // VIETNAM - Super Cheap
+            { name: "HCM University of Technology", country: "Vietnam", city: "Ho Chi Minh", program: "BSc Computer Science (AI)", duration: 4, tuitionYearUSD: 3330, livingYear: 16000, ielts: "6.0", intake: "Sep", notes: "Top tech university", scholarship: "Yes" },
+            { name: "Hanoi University of Science & Tech", country: "Vietnam", city: "Hanoi", program: "BSc AI & Data Science", duration: 4, tuitionYearUSD: 2790, livingYear: 14000, ielts: "6.0", intake: "Sep", notes: "MIT partnership", scholarship: "Yes" },
+            { name: "FPT University", country: "Vietnam", city: "Hanoi/HCM", program: "BSc Artificial Intelligence", duration: 4, tuitionYearUSD: 3500, livingYear: 15000, ielts: "6.0", intake: "Multiple", notes: "Industry-focused", scholarship: "Yes" },
+            
+            // PHILIPPINES - Cheapest
+            { name: "University of Philippines", country: "Philippines", city: "Quezon City", program: "BS Computer Science (AI)", duration: 4, tuitionYearPHP: 24000, livingYear: 12000, ielts: "6.0", intake: "Aug", notes: "Top university, very cheap", scholarship: "Many available" },
+            { name: "De La Salle University", country: "Philippines", city: "Manila", program: "BS Computer Engineering", duration: 4, tuitionYearPHP: 60000, livingYear: 18000, ielts: "6.0", intake: "Aug", notes: "Private, prestigious", scholarship: "Yes" },
+            
+            // INDONESIA
+            { name: "University of Indonesia", country: "Indonesia", city: "Depok", program: "BSc Computer Science (AI)", duration: 4, tuitionYearIDR: 40000000, livingYear: 20000, ielts: "6.5", intake: "Aug", notes: "Top Indonesian uni, double degree options", scholarship: "Limited" },
+            { name: "ITB Bandung", country: "Indonesia", city: "Bandung", program: "BSc Information Technology", duration: 4, tuitionYearIDR: 35000000, livingYear: 18000, ielts: "6.0", intake: "Aug", notes: "MIT of Indonesia", scholarship: "Yes" },
+            
+            // AUSTRALIA - Moderate
+            { name: "RMIT University", country: "Australia", city: "Melbourne", program: "BEng Robotics & Mechatronics", duration: 4, tuitionYearAUD: 43035, livingYear: 70000, ielts: "6.5", intake: "Feb, Jul", notes: "Work-integrated learning", scholarship: "25% merit" },
+            { name: "QUT Brisbane", country: "Australia", city: "Brisbane", program: "BEng/Master Robotics & AI", duration: 5, tuitionYearAUD: 41900, livingYear: 65000, ielts: "6.5", intake: "Feb, Jul", notes: "5-year dual degree", scholarship: "Yes" },
+            { name: "University of Wollongong", country: "Australia", city: "Wollongong", program: "BSc Computer Science (AI)", duration: 3, tuitionYearAUD: 35000, livingYear: 55000, ielts: "6.0", intake: "Feb, Jul", notes: "Regional benefits", scholarship: "Destination Australia" },
+            
+            // UAE
+            { name: "Middlesex Dubai", country: "UAE", city: "Dubai", program: "BEng Robotics", duration: 3, tuitionYearAED: 37132, livingYear: 40000, ielts: "6.0", intake: "Sep, Jan", notes: "UK degree, work while study", scholarship: "Up to 50%" },
+            { name: "Canadian University Dubai", country: "UAE", city: "Dubai", program: "BSc Artificial Intelligence", duration: 4, tuitionYearAED: 60000, livingYear: 40000, ielts: "6.0", intake: "Sep, Jan", notes: "2+2 Canada transfer", scholarship: "Merit-based" },
+            { name: "Heriot-Watt Dubai", country: "UAE", city: "Dubai", program: "BEng Robotics & AI", duration: 4, tuitionYearAED: 71500, livingYear: 45000, ielts: "6.0", intake: "Sep", notes: "Scottish university", scholarship: "Yes" },
+            
+            // USA - Expensive but included for comparison
+            { name: "ASU Arizona", country: "USA", city: "Phoenix", program: "BS Computer Science (AI)", duration: 4, tuitionYearUSD: 39062, livingYear: 55000, ielts: "6.5", intake: "Aug, Jan", notes: "#1 Innovation ranking", scholarship: "New American Univ" },
+            { name: "UT Dallas", country: "USA", city: "Dallas", program: "BS Computer Science (AI/ML)", duration: 4, tuitionYearUSD: 22000, livingYear: 50000, ielts: "6.5", intake: "Aug, Jan", notes: "Affordable for USA", scholarship: "Academic Excellence" }
+        ];
+        
+        // Process data - convert all to AED
+        function processData() {
+            return universities.map(uni => {
+                let tuitionYearAED = 0;
+                
+                if (uni.tuitionYearEUR) tuitionYearAED = uni.tuitionYearEUR * rates.EUR;
+                else if (uni.tuitionYearUSD) tuitionYearAED = uni.tuitionYearUSD * rates.USD;
+                else if (uni.tuitionYearAUD) tuitionYearAED = uni.tuitionYearAUD * rates.AUD;
+                else if (uni.tuitionYearMYR) tuitionYearAED = uni.tuitionYearMYR * rates.MYR;
+                else if (uni.tuitionYearTHB) tuitionYearAED = uni.tuitionYearTHB * rates.THB;
+                else if (uni.tuitionYearPHP) tuitionYearAED = uni.tuitionYearPHP * rates.PHP;
+                else if (uni.tuitionYearIDR) tuitionYearAED = uni.tuitionYearIDR * rates.IDR;
+                else if (uni.tuitionYearAED) tuitionYearAED = uni.tuitionYearAED;
+                
+                const totalTuition = tuitionYearAED * uni.duration;
+                const totalLiving = uni.livingYear * uni.duration;
+                const totalCost = totalTuition + totalLiving;
+                
+                return {
+                    ...uni,
+                    tuitionYearAED: Math.round(tuitionYearAED),
+                    totalTuition: Math.round(totalTuition),
+                    totalLiving: Math.round(totalLiving),
+                    totalCost: Math.round(totalCost)
+                };
+            });
+        }
+        
+        let processedData = processData();
+        let currentFilter = 'All';
+        let currentSort = 'total-asc';
+        
+        function formatAED(amount) {
+            return 'AED ' + amount.toLocaleString();
+        }
+        
+        function getBudgetBadge(total) {
+            if (total < 150000) return '<span class="badge badge-cheap">SUPER BUDGET</span>';
+            if (total < 300000) return '<span class="badge badge-cheap">BUDGET</span>';
+            if (total < 500000) return '<span class="badge badge-moderate">MODERATE</span>';
+            return '<span class="badge badge-expensive">EXPENSIVE</span>';
+        }
+        
+        function renderCards(data) {
+            const container = document.getElementById('cardsView');
+            
+            if (data.length === 0) {
+                container.innerHTML = '<div class="empty-state">No universities found</div>';
+                return;
+            }
+            
+            container.innerHTML = data.map(uni => `
+                <div class="university-card">
+                    <div class="card-header">
+                        <div class="uni-name">${uni.name}</div>
+                        <span class="country-tag">${uni.country}</span>
+                    </div>
+                    <div class="program-name">${uni.program}</div>
+                    
+                    <div class="cost-grid">
+                        <div class="cost-box">
+                            <div class="cost-label">Yearly Tuition</div>
+                            <div class="cost-value">${formatAED(uni.tuitionYearAED)}</div>
+                        </div>
+                        <div class="cost-box">
+                            <div class="cost-label">Total Tuition (${uni.duration}y)</div>
+                            <div class="cost-value">${formatAED(uni.totalTuition)}</div>
+                        </div>
+                        <div class="cost-box">
+                            <div class="cost-label">Living / Year</div>
+                            <div class="cost-value">${formatAED(uni.livingYear)}</div>
+                        </div>
+                        <div class="cost-box">
+                            <div class="cost-label">TOTAL COST</div>
+                            <div class="cost-value total">${formatAED(uni.totalCost)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="living-costs">
+                        <div class="living-title">💡 Living Breakdown (Yearly)</div>
+                        <div class="living-grid">
+                            <div class="living-item">
+                                <span>Accommodation:</span>
+                                <span>${formatAED(Math.round(uni.livingYear * 0.5))}</span>
+                            </div>
+                            <div class="living-item">
+                                <span>Food:</span>
+                                <span>${formatAED(Math.round(uni.livingYear * 0.25))}</span>
+                            </div>
+                            <div class="living-item">
+                                <span>Transport:</span>
+                                <span>${formatAED(Math.round(uni.livingYear * 0.1))}</span>
+                            </div>
+                            <div class="living-item">
+                                <span>Other:</span>
+                                <span>${formatAED(Math.round(uni.livingYear * 0.15))}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-row">
+                        <span class="details-label">📍 City</span>
+                        <span class="details-value">${uni.city}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">🗓️ Intake</span>
+                        <span class="details-value">${uni.intake}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">📝 IELTS</span>
+                        <span class="details-value">${uni.ielts}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">🎓 Duration</span>
+                        <span class="details-value">${uni.duration} years</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">💰 Scholarship</span>
+                        <span class="details-value">${uni.scholarship}</span>
+                    </div>
+                    
+                    <div style="margin-top: 10px; font-size: 0.85rem; color: #a0a0a0; line-height: 1.4;">
+                        <strong>Note:</strong> ${uni.notes}
+                    </div>
+                    
+                    ${getBudgetBadge(uni.totalCost)}
+                </div>
+            `).join('');
+        }
+        
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = data.map(uni => `
+                <tr>
+                    <td><strong>${uni.name}</strong></td>
+                    <td>${uni.country}</td>
+                    <td>${uni.program}</td>
+                    <td>${uni.duration}y</td>
+                    <td>${formatAED(uni.tuitionYearAED)}</td>
+                    <td>${formatAED(uni.totalTuition)}</td>
+                    <td>${formatAED(uni.livingYear)}</td>
+                    <td><strong style="color: #e94560;">${formatAED(uni.totalCost)}</strong></td>
+                    <td>${uni.ielts}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function updateStats(data) {
+            document.getElementById('totalUnis').textContent = data.length;
+            
+            const avg = data.reduce((sum, u) => sum + u.totalCost, 0) / data.length;
+            document.getElementById('avgCost').textContent = (avg / 1000).toFixed(0) + 'k';
+            
+            const cheapest = Math.min(...data.map(u => u.totalCost));
+            document.getElementById('cheapest').textContent = (cheapest / 1000).toFixed(0) + 'k';
+        }
+        
+        function filterCountry(country) {
+            currentFilter = country;
+            
+            // Update button states
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(country) || (country === 'All' && btn.textContent === 'All')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            applyFilters();
+        }
+        
+        function sortData() {
+            currentSort = document.getElementById('sortSelect').value;
+            applyFilters();
+        }
+        
+        function filterData() {
+            applyFilters();
+        }
+        
+        function applyFilters() {
+            let data = [...processedData];
+            
+            // Search filter
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            if (search) {
+                data = data.filter(u => 
+                    u.name.toLowerCase().includes(search) || 
+                    u.program.toLowerCase().includes(search) ||
+                    u.country.toLowerCase().includes(search)
+                );
+            }
+            
+            // Country filter
+            if (currentFilter !== 'All') {
+                data = data.filter(u => u.country === currentFilter);
+            }
+            
+            // Sort
+            switch(currentSort) {
+                case 'total-asc':
+                    data.sort((a, b) => a.totalCost - b.totalCost);
+                    break;
+                case 'total-desc':
+                    data.sort((a, b) => b.totalCost - a.totalCost);
+                    break;
+                case 'tuition-asc':
+                    data.sort((a, b) => a.tuitionYearAED - b.tuitionYearAED);
+                    break;
+                case 'living-asc':
+                    data.sort((a, b) => a.livingYear - b.livingYear);
+                    break;
+                case 'name-asc':
+                    data.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+            }
+            
+            renderCards(data);
+            renderTable(data);
+            updateStats(data);
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'View').classList.add('active');
+        }
+        
+        // Initialize
+        applyFilters();
+    </script>
+</body>
+</html>
